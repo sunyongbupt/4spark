@@ -222,6 +222,7 @@ input{background:#0d1117;color:var(--fg);border:1px solid var(--bd);border-radiu
 <script>
 let hist = [], prevNet = {}, timer = 5;
 function fmtGB(x){return x==null?'–':x.toFixed(1)+'G'}
+function tcol(t){return t==null?'var(--fg)':(t>=110?'#f85149':(t>=85?'#d29922':'#3fb950'))}
 function fmtT(ts){if(!ts)return '–';const d=(Date.now()/1000-ts);if(d<60)return Math.round(d)+'秒前';if(d<3600)return Math.round(d/60)+'分钟前';return Math.round(d/3600)+'小时前'}
 function bar(v,t){const p=t>0?Math.min(100,v/t*100):0;const c=p>90?'crit':p>75?'hot':'';return `<div class="bar"><div class="${c}" style="width:${p}%"></div></div>`}
 function draw(){
@@ -239,7 +240,9 @@ function draw(){
       <div class="row"><span>GPU 显存</span><b>${n.gpu_used!=null?fmtGB(n.gpu_used)+' / '+fmtGB(n.gpu_total)+' GB':'–'}</b></div>${n.gpu_used!=null?bar(n.gpu_used,n.gpu_total):''}
       <div class="row"><span>负载</span><b>${n.load1!=null?n.load1.toFixed(2)+' / '+n.load5.toFixed(2):'–'}</b>
       <span>磁盘</span><b>${n.disk_used!=null?Math.round(n.disk_used/n.disk_total*100)+'%':'–'}</b></div>
-      <div class="row"><span>GPU</span><b>${n.gpu_util!=null?n.gpu_util+'%':'–'} ${n.temp!=null?'· '+n.temp+'℃':''} ${n.power!=null&&n.power>0?'· '+n.power+'W':''}</b></div>
+      <div class="row"><span>GPU 利用率</span><b>${n.gpu_util!=null?Math.round(n.gpu_util)+'%':'–'}</b></div>
+      <div class="row"><span>温度 GPU/板</span><b>${n.temp!=null?`<span style="color:${tcol(n.temp)}">${Math.round(n.temp)}℃</span>`:'–'} / ${n.board_temp!=null?`<span style="color:${tcol(n.board_temp)}">${Math.round(n.board_temp)}℃</span>`:'–'}</b></div>
+      <div class="row"><span>功耗</span><b>${n.power!=null&&n.power>0?n.power.toFixed(1)+' W':'–'}</b></div>
       <div class="row"><span>网络 ↑↓</span><b>${tx.toFixed(1)} / ${rx.toFixed(1)} MB/s</b></div>
       <div class="chips">${conts||'<span class="chip">无容器信息</span>'}</div></div>`);
   }

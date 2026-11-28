@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """dsv41 node collector — prints one JSON line with system/GPU/container/net stats."""
 import argparse
+import glob
 import json
 import shutil
 import subprocess
@@ -25,32 +26,46 @@ def num(x):
         return None
 
 
+def _clean(x):
+    try:
+        return float(x)
+    except (TypeError, ValueError):
+        return None
+
+
 def gpu():
+    d = {"used": None, "total": None, "util": None, "temp": None,
+         "power": None, "board_temp": None}
+    # GB10: --query-gpu=memory.used is N/A; per-process sum works
     try:
         out = subprocess.run(
             ["nvidia-smi", "--query-compute-apps=used_memory",
              "--format=csv,noheader,nounits"],
             capture_output=True, text=True, timeout=6).stdout.strip()
-        used_mb = sum(float(x) for x in out.splitlines() if x.strip().isdigit())
-        return {"used": used_mb / 1024.0, "total": None, "util": None,
-                "temp": None, "power": None}
+        d["used"] = sum(float(x) for x in out.splitlines()
+                        if x.strip().isdigit()) / 1024.0
     except Exception:
-        try:
-            out = subprocess.run(
-                ["nvidia-smi", "--query-gpu=utilization.gpu,temperature.gpu",
-                 "--format=csv,noheader,nounits"],
-                capture_output=True, text=True, timeout=6).stdout.strip().splitlines()
-            row = [c.strip() for c in out[0].split(",")]
-            def clean(x):
-                try:
-                    return float(x)
-                except ValueError:
-                    return None
-            return {"used": None, "total": None, "util": clean(row[0]),
-                    "temp": clean(row[1]), "power": None}
-        except Exception:
-            return {"used": None, "total": None, "util": None, "temp": None,
-                    "power": None}
+        pass
+    try:  # util / die temp / power draw are supported on GB10
+        out = subprocess.run(
+            ["nvidia-smi", "--query-gpu=utilization.gpu,temperature.gpu,power.draw",
+             "--format=csv,noheader,nounits"],
+            capture_output=True, text=True, timeout=6).stdout.strip().splitlines()
+        row = [c.strip() for c in out[0].split(",")]
+        d["util"], d["temp"], d["power"] = (_clean(x) for x in row[:3])
+    except Exception:
+        pass
+    try:  # hottest ACPI board zone (millidegrees C)
+        temps = []
+        for z in glob.glob("/sys/class/thermal/thermal_zone*"):
+            try:
+                temps.append(int(open(z + "/temp").read()) / 1000.0)
+            except Exception:
+                pass
+        d["board_temp"] = max(temps) if temps else None
+    except Exception:
+        pass
+    return d
 
 
 def containers():
@@ -93,7 +108,7 @@ def main():
         "load1": float(la[0]), "load5": float(la[1]), "load15": float(la[2]),
         "uptime_s": up,
         "gpu_used": g["used"], "gpu_total": g["total"], "gpu_util": g["util"],
-        "temp": g["temp"], "power": g["power"],
+        "temp": g["temp"], "power": g["power"], "board_temp": g.get("board_temp"),
         "containers": containers(),
         "net": net(),
         "disk_used": round((du.total - du.free) / 1073741824.0, 1),
