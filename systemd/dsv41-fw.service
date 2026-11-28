@@ -1,0 +1,12 @@
+[Unit]
+Description=dsv41 firewall: restrict direct engine access to workers + head-local
+After=network.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/dsv41/bin/fw.sh start
+ExecStop=/opt/dsv41/bin/fw.sh stop
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

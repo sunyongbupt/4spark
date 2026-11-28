@@ -1,0 +1,6 @@
+[Unit]
+Description=dsv41 engine health watchdog
+
+[Service]
+Type=oneshot
+ExecStart=/opt/dsv41/bin/watchdog.sh

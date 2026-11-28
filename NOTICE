@@ -1,0 +1,18 @@
+4spark — deployment notes and helper scripts for a 4x DGX Spark switchless-ring
+serving DeepSeek-V4.1-Flash-1017 (SGLang, TP4/EP1).
+
+This repository builds on:
+  * MiaAI-Lab/DeepSeek-v4.1-Flash-DGX-Sparks (AGPL-3.0-or-later) — launcher
+    (start-tp4-switchless.sh), boot.py, adapter system, TP4 production profile,
+    NVMe Engram layout. Our .env example and operational docs configure that
+    launcher; the launcher itself lives upstream.
+  * FujitsuPolycom/sparkring — NCCL 2.30.7 dual-PCI-domain patch (built, not
+    distributed here).
+  * sunyongbupt/TriSpark — host-tuning gap list (clock lock, NVMe coalescing/APST,
+    sysctls, headless) and the GB10 clock-latch playbook.
+  * knapcio / rhys101 / local-inference-lab (b12x) — TP4 kernels/adapters
+    (see upstream credits in the MiaAI repository).
+
+Documents, gateway.py, collect-node.py, bench.py, host-tune.sh, fw.sh,
+boot-serve.sh, watchdog.sh and the systemd units are original to this repo and
+licensed AGPL-3.0-or-later.

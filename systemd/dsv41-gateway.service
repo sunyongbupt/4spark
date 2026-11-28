@@ -1,0 +1,13 @@
+[Unit]
+Description=dsv41 gateway (auth proxy + dashboard + API key management, :8890)
+After=network.target dsv41-fw.service
+
+[Service]
+Type=simple
+User=nvidia
+ExecStart=/usr/bin/python3 /opt/dsv41/bin/gateway.py
+Restart=always
+RestartSec=3
+
+[Install]
+WantedBy=multi-user.target

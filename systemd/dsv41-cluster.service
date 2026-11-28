@@ -1,0 +1,19 @@
+[Unit]
+Description=DeepSeek-V4.1-Flash 4xSpark ring cluster (auto-serve on boot, ordered stop on shutdown)
+After=docker.service
+Requires=docker.service
+
+[Service]
+Type=oneshot
+User=nvidia
+WorkingDirectory=/home/nvidia/NewModels/DS4.1
+Environment=HOME=/home/nvidia
+Environment=PATH=/home/nvidia/.local/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+ExecStart=/opt/dsv41/bin/boot-serve.sh
+ExecStop=-/home/nvidia/NewModels/DS4.1/start-tp4-switchless.sh stop
+RemainAfterExit=yes
+TimeoutStartSec=0
+TimeoutStopSec=900
+
+[Install]
+WantedBy=multi-user.target

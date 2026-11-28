@@ -1,0 +1,11 @@
+[Unit]
+Description=dsv41 GPU clock lock 0-2200 MHz (uniform rank speed, TriSpark G11)
+After=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/nvidia-smi -lgc 0,2200
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,6 @@
+[Unit]
+Description=dsv41 memory compaction (GB10 UMA fragmentation safeguard, issue #23)
+
+[Service]
+Type=oneshot
+ExecStart=/usr/sbin/sysctl vm.compact_memory=1
